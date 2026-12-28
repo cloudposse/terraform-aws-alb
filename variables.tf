@@ -105,7 +105,7 @@ variable "https_ingress_security_group_ids" {
 variable "https_ssl_policy" {
   type        = string
   description = "The name of the SSL Policy for the listener"
-  default     = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  default     = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
 }
 
 variable "access_logs_prefix" {
@@ -183,6 +183,17 @@ variable "drop_invalid_header_fields" {
   type        = bool
   default     = false
   description = "Indicates whether HTTP headers with header fields that are not valid are removed by the load balancer (true) or routed to targets (false)."
+}
+
+variable "desync_mitigation_mode" {
+  type        = string
+  default     = "defensive"
+  description = "How the load balancer handles requests that might pose a security risk to an application due to HTTP desync. Valid values are `monitor`, `defensive` (default), `strictest`."
+
+  validation {
+    condition     = contains(["monitor", "defensive", "strictest"], var.desync_mitigation_mode)
+    error_message = "Allowed values: `monitor`, `defensive`, or `strictest`."
+  }
 }
 
 variable "health_check_path" {
@@ -425,4 +436,16 @@ variable "client_keep_alive" {
   type        = number
   default     = 3600
   description = "Client keep alive value in seconds. The valid range is 60-604800 seconds. The default is 3600 seconds."
+}
+
+variable "reserved_capacity_units" {
+  type        = number
+  default     = null
+  description = "The number of capacity units reserved for the load balancer"
+}
+
+variable "enable_waf_fail_open" {
+  type        = bool
+  default     = false
+  description = "Enable forwarding requests to the targets when commmunication between the ALB and its WAF integration fails."
 }

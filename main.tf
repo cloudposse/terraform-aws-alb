@@ -119,14 +119,23 @@ resource "aws_lb" "default" {
   ip_address_type                  = var.ip_address_type
   enable_deletion_protection       = var.deletion_protection_enabled
   drop_invalid_header_fields       = var.drop_invalid_header_fields
+  desync_mitigation_mode           = var.desync_mitigation_mode
   preserve_host_header             = var.preserve_host_header
   xff_header_processing_mode       = var.xff_header_processing_mode
   client_keep_alive                = var.client_keep_alive
+  enable_waf_fail_open             = var.enable_waf_fail_open
 
   access_logs {
     bucket  = try(element(compact([var.access_logs_s3_bucket_id, module.access_logs.bucket_id]), 0), "")
     prefix  = var.access_logs_prefix
     enabled = var.access_logs_enabled
+  }
+
+  dynamic "minimum_load_balancer_capacity" {
+    for_each = var.reserved_capacity_units == null ? [] : [var.reserved_capacity_units]
+    content {
+      capacity_units = minimum_load_balancer_capacity.value
+    }
   }
 }
 
